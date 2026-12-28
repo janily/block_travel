@@ -17,18 +17,29 @@ test("home is honest, loads no MP4 before selection, and supports legacy links",
 test("recent releases are directly playable from home and preserve keyboard focus",async({page})=>{
   await page.goto("/");
   const recent=page.getByRole("region",{name:"最近更新",exact:true});
-  await expect(recent.getByRole("heading",{level:3})).toHaveText(["验证者","拜占庭容错","最长链规则","双花"]);
+  await expect(recent.getByRole("heading",{level:3})).toHaveText(["时间锁","账户抽象","跨链消息","原子交换"]);
   await expect(page.getByText("待更新",{exact:true})).toHaveCount(0);
-  const trigger=recent.getByRole("link",{name:"播放《验证者》",exact:true});
+  const trigger=recent.getByRole("link",{name:"播放《时间锁》",exact:true});
   await trigger.focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("dialog",{name:"验证者",exact:true})).toBeVisible();
-  await expect(page.locator("video")).toHaveAttribute("src","https://3dicon-1251887421.cos.ap-guangzhou.myqcloud.com/video/ep34.mp4");
+  await expect(page.getByRole("dialog",{name:"时间锁",exact:true})).toBeVisible();
+  await expect(page.locator("video")).toHaveAttribute("src","https://3dicon-1251887421.cos.ap-guangzhou.myqcloud.com/video/60-Time-Lock.mp4");
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
   await recent.getByRole("link",{name:/浏览片单/}).click();
   await expect(page).toHaveURL(/\/videos\?available=1$/);
   await expect(page.getByLabel("仅看已更新")).toBeChecked();
+});
+
+test("Gas search keeps the two fee episodes distinct and opens the correct release",async({page})=>{
+  await page.goto("/videos?q=Gas&available=1");
+  const cdn="https://3dicon-1251887421.cos.ap-guangzhou.myqcloud.com/video/";
+  await expect(page.getByRole("link",{name:"播放《手续费》",exact:true})).toHaveAttribute("href","/media/videos/transaction-fees-v1.mp4");
+  const gas=page.getByRole("link",{name:"播放《Gas / 手续费》",exact:true});
+  await expect(gas).toHaveAttribute("href",cdn+"35-Gas-Glowline.mp4");
+  await expect(gas.getByRole("img")).toHaveAttribute("src",cdn+"35-Gas.jpg");
+  await gas.click();
+  await expect(page.getByRole("dialog").locator("video")).toHaveAttribute("src",cdn+"35-Gas-Glowline.mp4");
 });
 
 test("filters, IME, clearing, no results recovery and URL history agree",async({page})=>{
