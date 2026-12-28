@@ -25,7 +25,7 @@ export function FeaturedVideo({video}:{video:PublishedVideo}) {
 export function VideoCard({video,variant="catalog"}:{video:PublishedVideo;variant?:"catalog"|"recent"}) {
   return <article className={css("film-card available-card"+(variant==="recent"?" recent-card":""))}>
     <PlayLink video={video} aria-label={"播放《"+video.title+"》"}>
-      <div className={css("card-media")}><img src={video.poster.src} width={video.poster.width} height={video.poster.height} alt={video.poster.alt}/>
+      <div className={css("card-media")}><img src={video.poster.src} width={video.poster.width} height={video.poster.height} alt={video.poster.alt} loading={variant==="catalog" ? "lazy" : "eager"}/>
         <span className={css("card-play")}><PlayIcon/></span><span className={css("duration")}>{formatDuration(video.durationSeconds)}</span>
       </div>
       <div className={css("card-body")}>
